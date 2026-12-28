@@ -174,8 +174,8 @@ $('view').addEventListener('click', (e) => { if (e.target === $('view') || e.tar
 // ---- one page, large ----
 const single = () => ['edit', 'hide', 'marks'].includes(tool);
 let big = 0, drawn = Promise.resolve();
-function sheet() {
-  const p = page(); if (!p) return; const [W, H] = dims(p), v = $('view'), k = Math.max(0.05, Math.min((v.clientWidth - 48) / W, (v.clientHeight - 96) / H)) * zoom, el = $('sheet'), n = ++big; el.style.width = W * k + 'px'; el.style.height = H * k + 'px'; el.dataset.mode = mode;
+function sheet() { // measured on the outer size: the scroll bars come and go with the size of the page and must not change it in turn
+  const p = page(); if (!p) return; const [W, H] = dims(p), v = $('view'), k = Math.max(0.05, Math.min((v.offsetWidth - 50) / W, (v.offsetHeight - 98) / H)) * zoom, el = $('sheet'), n = ++big; el.style.width = W * k + 'px'; el.style.height = H * k + 'px'; el.dataset.mode = mode;
   $('sheet-o').innerHTML = drawing(p, cur, true); grips(); $('nav-n').value = cur + 1; $('nav-t').textContent = '/ ' + S.pages.length; $('zoom-n').textContent = Math.round(zoom * 100) + '%';
   const cv = $('sheet-c'), key = [p.id, total(p), ver(p)].join(), base = p.id + ',' + total(p) + ','; if (cv.dataset.on !== key) { if (!(cv.dataset.on || '').startsWith(base)) cv.width = cv.width; cv.dataset.on = key; cv.dataset.w = 0; } placeEd(); findText(p, n); const want = Math.min(3200, Math.round(W * k * Math.min(2, devicePixelRatio || 1))); if (p.s < 0 || Number(cv.dataset.w) >= want) return;
   drawn = new Promise((ok) => { setTimeout(() => { if (n === big) shot(p, want).then((im) => { if (cv.dataset.on !== key) return; cv.width = im.width; cv.height = im.height; soft(cv).drawImage(im, 0, 0); cv.dataset.w = want; }).catch(oops).finally(ok); else ok(); }, 60); });
