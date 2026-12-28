@@ -1,0 +1,26 @@
+// node make.mjs : writes the sample documents used by the tests of all the apps. Everything in them is invented.
+import fs from 'node:fs'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import zlib from 'node:zlib';
+const here = fileURLToPath(new URL('.', import.meta.url)), lib = fileURLToPath(new URL('../../public/vendor/pdf-lib.min.js', import.meta.url));
+const L = vm.runInThisContext(`(function(exports,module,define){${fs.readFileSync(lib, 'utf8')}\n;return exports})`)({}, {}, undefined), P = L.PDFName, S = L.PDFString;
+const save = async (n, d, o = { useObjectStreams: false }) => fs.writeFileSync(here + n, await d.save(o));
+async function pages(n, tag, more, streams) { const d = await L.PDFDocument.create(); for (let i = 1; i <= n; i++) d.addPage([300, 400]).drawText(tag + i, { x: 20, y: 300, size: 20 }); d.setAuthor('Mario Rossi'); d.setTitle('Titolo segreto'); d.setCreator('Programma X'); if (more) await more(d); return d; }
+await save('three.pdf', await pages(3, 'PAGE')); await save('five.pdf', await pages(5, 'PAGE'), { useObjectStreams: true }); await save('two.pdf', await pages(2, 'BBB'));
+await save('form.pdf', await pages(3, 'PAGE', async (d) => { const f = d.getForm(), c = d.context; d.getPages().forEach((p, i) => { const x = f.createTextField('field' + (i + 1)); x.setText('VALUE' + (i + 1)); x.addToPage(p, { x: 20, y: 100 }); }); const o = c.nextRef(), it = c.register(c.obj({ Title: S.of('BOOKMARK2'), Parent: o, Dest: [d.getPages()[1].ref, 'Fit'] })); c.assign(o, c.obj({ Type: 'Outlines', First: it, Last: it, Count: 1 })); d.catalog.set(P.of('Outlines'), o); }));
+await save('hidden.pdf', await pages(2, 'PAGE', async (d) => {
+  await d.attach(new TextEncoder().encode('ATTACHED'), 'nota-riservata.txt', { mimeType: 'text/plain' }); d.addJavaScript('x', 'app.alert("SCRIPT")'); const c = d.context;
+  d.catalog.set(P.of('Metadata'), c.register(c.stream('<x:xmpmeta><xmp:CreatorTool>TOOLXMP</xmp:CreatorTool></x:xmpmeta>', { Type: 'Metadata', Subtype: 'XML' }))); d.catalog.set(P.of('OpenAction'), c.obj({ S: 'JavaScript', JS: S.of('OPENSCRIPT') }));
+  const a = c.nextRef(), w = c.nextRef(); c.assign(a, c.obj({ Type: 'Annot', Subtype: 'Text', Rect: [1, 1, 9, 9], T: S.of('Luigi Autore'), Contents: S.of('COMMENTO'), NM: S.of('ID-NOTA'), M: S.of('D:20260101'), Popup: w })); c.assign(w, c.obj({ Type: 'Annot', Subtype: 'Popup', Rect: [40, 40, 90, 90], Parent: a }));
+  d.getPages()[0].node.set(P.of('Annots'), c.obj([a, w, c.register(c.obj({ Type: 'Annot', Subtype: 'Link', Rect: [1, 1, 9, 9], A: { S: 'URI', URI: S.of('https://tracker.example/x') } }))]));
+}));
+{ const LONG = ['The customer Mario Finto asked for an estimate and will call back', 'before the end of the month. The delivery to Mario Finto is planned for', 'the first week of April.'], d = await L.PDFDocument.create(), f = await d.embedFont(L.StandardFonts.TimesRoman), p = d.addPage([500, 400]); p.drawText('Heading', { x: 50, y: 340, size: 20 }); LONG.forEach((s, i) => p.drawText(s, { x: 50, y: 300 - i * 15, size: 12, font: f })); await save('letter.pdf', d); }
+{ // a file changed after it was made: the earlier version is still inside
+  const a = fs.readFileSync(here + 'three.pdf'), s = a.toString('latin1'), obj = '\n99 0 obj\n<</X(NUOVO)>>\nendobj\n', at = Number(s.match(/startxref\s+(\d+)/)[1]);
+  fs.writeFileSync(here + 'updated.pdf', Buffer.concat([a, Buffer.from(`${obj}xref\n99 1\n${String(s.length + 1).padStart(10, '0')} 00000 n \ntrailer\n<</Size 100/Prev ${at}/Root ${s.match(/\/Root (\d+ 0 R)/)[1]}>>\nstartxref\n${s.length + obj.length}\n%%EOF`, 'latin1')]));
+  fs.writeFileSync(here + 'broken.pdf', Buffer.from(s.replace(/startxref\s+\d+/, 'startxref\n12').replace('xref\n', 'xxxx\n'), 'latin1'));
+}
+{ // a photograph as PNG, without any compression to speak of
+  const w = 640, h = 480, raw = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = y * (w * 3 + 1) + 1 + x * 3, n = ((x * 73856093) ^ (y * 19349663)) & 7; raw[o] = (x * 255 / w + n) & 255; raw[o + 1] = (y * 255 / h + n) & 255; raw[o + 2] = (128 + 100 * Math.sin(x / 40) * Math.cos(y / 40) + n) & 255; }
+  const T = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }), crc = (b) => { let c = 0xffffffff; for (const x of b) c = T[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }, chunk = (t, b) => { const q = Buffer.concat([Buffer.from(t), b]), l = Buffer.alloc(4), z = Buffer.alloc(4); l.writeUInt32BE(b.length); z.writeUInt32BE(crc(q)); return Buffer.concat([l, q, z]); }, head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 2;
+  const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]); fs.writeFileSync(here + 'photo.png', png); const d = await L.PDFDocument.create(), im = await d.embedPng(png), p = d.addPage([595.28, 841.89]); p.drawImage(im, { x: 50, y: 400, width: 480, height: 360 }); p.drawText('A page with a photograph', { x: 50, y: 360, size: 14 }); p.setRotation(L.degrees(90)); await save('photo.pdf', d);
+}
+console.log(fs.readdirSync(here).join(' '));

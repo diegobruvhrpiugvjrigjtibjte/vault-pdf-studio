@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Installer of Vault PDF Studio, on .NET Framework 4.8 (already in every Windows 10 and 11).
+    build-installer.ps1 appends the app to this exe: [setup][zip][zip length, 8 bytes LE]["VSPAYLD1"].
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>VaultTools.Setup</AssemblyName>
+    <RootNamespace>VaultTools.Setup</RootNamespace>
+    <Version>1.1.0</Version>
+    <Company>Vault Semplice</Company>
+    <Product>Vault PDF Studio</Product>
+    <Copyright>Copyright © 2026 Diego Lacarbonara</Copyright>
+    <Description>Vault PDF Studio setup</Description>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Windows.Forms" />
+    <Resource Include="icon.ico" Link="setup.ico" />
+    <Resource Include="logo.png" Link="logo.png" />
+  </ItemGroup>
+
+</Project>

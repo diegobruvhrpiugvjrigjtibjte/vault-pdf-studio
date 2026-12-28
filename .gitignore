@@ -5,3 +5,7 @@ dist/
 preview.png
 
 public/google*.html
+bin/
+obj/
+out/
+*.user

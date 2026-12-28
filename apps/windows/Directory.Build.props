@@ -1,0 +1,9 @@
+<Project>
+  <!-- One version for the app, the installer and the tests -->
+  <PropertyGroup>
+    <Version>1.1.0</Version>
+    <Company>Vault Semplice</Company>
+    <Product>Vault PDF Studio</Product>
+    <Copyright>Copyright 2026 Diego Lacarbonara. PolyForm-Noncommercial-1.0.0 with additional permissions.</Copyright>
+  </PropertyGroup>
+</Project>
