@@ -6,7 +6,8 @@ First version.
 
 - Pages: join PDFs and pictures, reorder, rotate, duplicate, delete, blank pages, reverse order, alternate two files.
 - Split by page, groups, ranges, selection or size.
-- Write, highlight, boxes, ticks, date and signature (drawn, written or from a picture).
+- Change the text of the page with its own font, move it, delete it, find and replace on every page.
+- New text, highlighter, pen, lines, arrows, frames, ovals, links, ticks, date and signature (drawn, written or from a picture).
 - Page numbers, heading and watermark.
 - Report of the hidden data in every file, and their removal when saving.
 - Black out: by hand, by word or by kind of personal data. The page is rebuilt without those words.

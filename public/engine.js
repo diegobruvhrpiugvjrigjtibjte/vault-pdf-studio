@@ -46,7 +46,11 @@
         rows.forEach((r, k) => { if (!r) return; const w = f.widthOfTextAtSize(r, it.size), x = it.align === 'right' ? it.w / 2 - w : it.align === 'center' ? -w / 2 : -it.w / 2; page.drawText(r, Object.assign(at(x, -it.h / 2 + k * lh + it.size * 0.95), { size: it.size, font: f, color: color(it.color), rotate, opacity: op })); });
       } else if (it.t === 'image') { const b = assets[it.img]; if (!b) return; const im = await pic('i' + it.img, () => bytesPic(b)); page.drawImage(im, Object.assign(at(-it.w / 2, it.h / 2), { width: it.w, height: it.h, rotate, opacity: op })); }
       else if (it.t === 'mark') page.drawRectangle(Object.assign(at(-it.w / 2, it.h / 2), { width: it.w, height: it.h, rotate, color: color(it.color || '#ffe04d'), opacity: 1, blendMode: P.BlendMode.Multiply }));
-      else if (it.t === 'rect') page.drawRectangle(Object.assign(at(-it.w / 2, it.h / 2), { width: it.w, height: it.h, rotate, borderColor: color(it.color), borderWidth: it.line || 2, borderOpacity: op }));
+      else if (it.t === 'link') { const url = C.link(it.url); if (!url) return; const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => at(a * it.w / 2, b * it.h / 2)), xs = c.map((v) => v.x), ys = c.map((v) => v.y); page.node.addAnnot(doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], Border: [0, 0, 0], F: 4, A: { Type: 'Action', S: 'URI', URI: P.PDFString.of(url) } }))); }
+      else if (['rect', 'oval', 'line', 'arrow', 'pen'].includes(it.t)) {
+        const pt = (l) => { const o = []; for (let i = 0; i < l.length; i += 2) { const v = at(l[i], l[i + 1]); o.push(v.x, v.y); } return o; }, OP = { M: P.moveTo, L: P.lineTo, Q: P.appendQuadraticCurve, C: P.appendBezierCurve, Z: P.closePath };
+        page.pushOperators(P.pushGraphicsState(), P.setStrokingColor(color(it.color)), P.setLineWidth(it.line || 2), P.setLineCap(it.t === 'rect' || it.t === 'oval' ? 0 : 1), P.setLineJoin(it.t === 'rect' ? 0 : 1), ...C.shape(it).map(([k, ...l]) => OP[k](...pt(l))), P.stroke(), P.popGraphicsState());
+      }
     }
     return { draw, bytesPic };
   }
@@ -173,6 +177,7 @@
     // the text that describes a page to screen readers and the bookmarks may still tell what was removed
     const lost = pages.some((p) => p.img && p.s >= 0) || (one && new Set(pages.filter((p) => p.s >= 0 && !p.img).map((p) => p.n)).size < job.counts[[...used.keys()][0]]); if (lost) args.push('--remove-structure');
     let mid = q.fresh(); q.run([...args, mid]); used.forEach((f) => q.drop(f)); if (xf) q.drop(xf);
+    if (pages.some((p) => p.edits && p.edits.length && !p.img)) { const d = await load(q.take(mid)), l = d.getPages(); for (let i = 0; i < l.length; i++) if (!pages[i].img && pages[i].edits && pages[i].edits.length) await root.PdfText.apply(d, l[i], pages[i].edits); mid = q.put(await store(d)); }
     if (o.flatten) { const f = q.fresh(); q.run(['--generate-appearances', '--flatten-annotations=all', mid, f]); q.drop(mid); mid = f; }
 
     say('write'); const doc = await load(q.take(mid)), paint = await painter(doc, assets), all = doc.getPages(), total = all.length; if (total !== pages.length) throw fail('damaged');
@@ -198,6 +203,12 @@
     return { files: out, lost: !!lost };
   }
 
+  // one page on its own, with the changes made to its text, and what is needed to change it again
+  async function single(bytes, n, edits, bare) {
+    const q = await open(), a = q.put(bytes), b = q.fresh(); q.run([a, '--pages', '.', String(n + 1), '--', b]); q.drop(a); const doc = await load(q.take(b)), page = doc.getPages()[0]; if (edits.length) await root.PdfText.apply(doc, page, edits);
+    let info = null; if (!bare) try { info = root.PdfText.look(doc, page); } catch { info = null; } return { bytes: await store(doc), info };
+  }
+
   // pictures dropped by the person become one page each
   async function pictures(list) {
     const P = root.PDFLib, d = await P.PDFDocument.create({ updateMetadata: false }), own = await painter(d, {});
@@ -205,5 +216,5 @@
     return store(d);
   }
 
-  root.PdfEngine = { env, prepare, inspect, build, pictures };
+  root.PdfEngine = { env, prepare, inspect, build, pictures, single };
 }(globalThis));

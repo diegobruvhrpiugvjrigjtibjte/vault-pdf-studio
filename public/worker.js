@@ -1,5 +1,5 @@
 // One worker for each job, closed by the page when the job ends: nothing of a document stays in memory here.
-importScripts('/vendor/pdf-lib.min.js?v=1', '/vendor/qpdf.js?v=1', '/core.js?v=1', '/engine.js?v=1');
+importScripts('/vendor/pdf-lib.min.js?v=1', '/vendor/qpdf.js?v=1', '/core.js?v=1', '/textedit.js?v=1', '/engine.js?v=1');
 PdfEngine.env.qpdf = (o) => self.Module(Object.assign({ locateFile: () => '/vendor/qpdf.wasm?v=1' }, o));
 PdfEngine.env.canvas = (w, h) => new OffscreenCanvas(w, h);
 self.onmessage = async (e) => {

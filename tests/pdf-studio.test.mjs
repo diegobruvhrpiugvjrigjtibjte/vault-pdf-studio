@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 const R = new URL('../public/', import.meta.url), at = (f) => fileURLToPath(new URL(f, R)), load = (f) => vm.runInThisContext(`(function(exports,module,define){${fs.readFileSync(at(f), 'utf8')}\n;return typeof Module!=='undefined'?Module:exports})`, { filename: at(f) });
 globalThis.require ??= createRequire(import.meta.url); globalThis.__filename ??= at('vendor/qpdf.js'); globalThis.__dirname ??= at('vendor');
 globalThis.PDFLib = load('vendor/pdf-lib.min.js')({}, {}, undefined); const qpdf = load('vendor/qpdf.js')(undefined, undefined, undefined), wasm = fs.readFileSync(at('vendor/qpdf.wasm'));
-for (const f of ['core.js', 'engine.js']) vm.runInThisContext(fs.readFileSync(at(f), 'utf8'), { filename: f });
+for (const f of ['core.js', 'textedit.js', 'engine.js', 'metrics.js', 'blocks.js']) vm.runInThisContext(fs.readFileSync(at(f), 'utf8'), { filename: f });
 const E = PdfEngine, C = PdfCore, L = PDFLib; E.env.qpdf = (o) => qpdf({ ...o, wasmBinary: wasm });
 const CLEAN = { info: true, js: true, files: true, exif: true, comments: false, links: false };
 // an uncompressed copy, to look for words that must not be there any more
@@ -76,4 +76,28 @@ test('letters that the fonts do not have become a picture, never a question mark
   let drawn = 0; const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'), old = E.env.canvas; E.env.canvas = () => ({ getContext: () => ({ scale() {}, fillText() { drawn++; } }), convertToBlob: async () => new Blob([png]) });
   const text = (s) => ({ t: 'text', text: s, size: 12, font: 'sans', color: '#000000', align: 'left', x: 100, y: 100, w: 90, h: 14, a: 0, op: 1 }), src = await sample(1);
   try { for (const [s, n] of [['Città “prova” € è', 0], ['Letto ✓', 1], ['Привет', 1], ['日本', 1]]) { drawn = 0; await one([src], [pg(0, 0, { items: [text(s)] })], {}, { counts: [1] }); assert.equal(drawn, n, s); } } finally { E.env.canvas = old; }
+});
+
+// ---- changing the text of a page ----
+const V = at('vendor/pdfjs/'), quiet = console.log; console.log = () => {}; const pdfjs = await import(new URL('vendor/pdfjs/pdf.min.mjs', R)); console.log = quiet; pdfjs.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.min.mjs', R).href;
+const reader = (b) => pdfjs.getDocument({ data: b.slice(), verbosity: 0, fontExtraProperties: true, standardFontDataUrl: V + 'standard_fonts/', cMapUrl: V + 'cmaps/', cMapPacked: true }).promise;
+async function texts(o) { const g = await (await reader(o.bytes)).getPage(1), l = await g.getOperatorList({ annotationMode: 0 }), F = new Map(); l.fnArray.forEach((f, i) => { if (f === pdfjs.OPS.setFont) F.set(l.argsArray[i][0], 0); }); for (const k of F.keys()) F.set(k, await new Promise((r) => g.commonObjs.get(k, r))); return PdfBlocks.blocks(PdfBlocks.read(l, pdfjs.OPS, o.info, (k) => F.get(k)), g.view); }
+const LONG = ['The customer Mario Finto asked for an estimate and will call back', 'before the end of the month. The delivery to Mario Finto is planned for', 'the first week of April.'];
+const letter = (n = 1) => sample(0, '', async (d) => { const f = await d.embedFont(L.StandardFonts.TimesRoman); for (let k = 0; k < n; k++) { const p = d.addPage([500, 400]); p.drawText('Heading', { x: 50, y: 340, size: 20 }); LONG.forEach((s, i) => p.drawText(s, { x: 50, y: 300 - i * 15, size: 12, font: f })); } });
+test('text: paragraphs are found, changed with the same font and really taken out', async () => {
+  const src = await letter(), one = await E.single(src, 0, []), a = await texts(one); assert.equal(a.list.length, 2); const b = a.list[1]; assert.equal(b.lines.length, 3); assert.equal(b.styles[0].f.fam, 'serif');
+  const s = PdfBlocks.swap(b, 'mario finto', 'Luisa Nuova Dal Nome Lungo', true, false); assert.equal(s.n, 2); const c = PdfBlocks.change(b, s.runs); assert.deepEqual([c.other, c.none], [[], []]); assert.ok(c.put.every((x) => typeof x.font === 'number'), 'the font is the one of the document');
+  const e = PdfBlocks.edit(a, [c]), two = await E.single(one.bytes, 0, [e]), z = await texts(two); assert.match(z.list[1].text, /Luisa Nuova Dal Nome Lungo asked/); assert.ok(z.list[1].right <= b.limit + 3); assert.equal(z.list[0].text, 'Heading');
+  const f = (await run([src], [{ ...pg(0, 0, { w: 500, h: 400 }), edits: [e] }])).files[0].bytes, raw = await open(f); assert.ok(!has(raw, 'Mario')); assert.ok(!has(raw, 'Finto')); assert.match((await texts({ bytes: f, info: null })).list[1].text, /Luisa/);
+});
+test('text: a second change, moving and deleting', async () => {
+  const one = await E.single(await letter(), 0, []), a = await texts(one), e1 = PdfBlocks.edit(a, [PdfBlocks.shift(a.list[0], 30, -200)]), two = await E.single(one.bytes, 0, [e1]), b = await texts(two), h = b.list.find((x) => x.text === 'Heading'); assert.ok(Math.abs(h.lines[0].s0 - a.list[0].lines[0].s0 - 30) < 0.1 && Math.abs(h.lines[0].t - 140) < 0.1);
+  const e2 = PdfBlocks.edit(b, [PdfBlocks.gone(b.list.find((x) => x !== h))]), z = await texts(await E.single(one.bytes, 0, [e1, e2])); assert.deepEqual(z.list.map((x) => x.text), ['Heading']); assert.equal(PdfBlocks.change(h, PdfBlocks.runs(h)), null, 'nothing written, nothing changed');
+  await assert.rejects(E.single(one.bytes, 0, [{ ...e1, total: 99 }]), (x) => x.code === 'edit');
+});
+test('text: letters that no font has are reported, not replaced by “?”', async () => { const a = await texts(await E.single(await letter(), 0, [])), c = PdfBlocks.change(a.list[0], [{ s: 0, text: 'Heading 漢 ok' }]); assert.deepEqual(c.none, ['漢']); });
+test('drawings and links; dangerous addresses are refused', async () => {
+  assert.equal(C.link('vaultsemplice.com/qr'), 'https://vaultsemplice.com/qr'); assert.equal(C.link('a@b.it'), 'mailto:a@b.it'); assert.equal(C.link('+39 000 111 222'), 'tel:+39000111222'); for (const s of ['javascript:alert(1)', 'file:///c:/x', 'data:text/html,x', '', 'abc']) assert.equal(C.link(s), '', s);
+  const base = { x: 100, y: 100, w: 80, h: 40, a: 0, color: '#d11a2a', line: 2 }, items = [...['line', 'arrow', 'oval', 'rect'].map((t) => ({ ...base, t })), { ...base, t: 'pen', pts: [[-0.5, -0.5], [0, 0.5], [0.5, 0]] }, { ...base, t: 'link', url: 'example.com/a(b)' }, { ...base, t: 'link', url: 'javascript:alert(1)' }];
+  const raw = await open((await run([await sample(1)], [pg(0, 0, { items })])).files[0].bytes); assert.ok(raw.includes('https://example.com/a%28b%29')); assert.ok(!raw.includes('javascript')); assert.equal((raw.match(/\/Subtype \/Link/g) || []).length, 1); assert.ok((raw.match(/^S$/gm) || []).length >= 5);
 });

@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
-<script>!function(d){var p={};try{p=JSON.parse(localStorage.getItem('vs-site-prefs')||'{}')}catch(e){}var t=p.theme||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var l=p.lang||((navigator.language||'').slice(0,2)==='it'?'it':'en');d.dataset.lang=l;d.lang=l}(document.documentElement)</script>
+<script>!function(d){var p={};try{p=JSON.parse(localStorage.getItem('vs-site-prefs')||'{}')}catch(e){}var t=p.theme||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var l=p.lang||'en';d.dataset.lang=l;d.lang=l}(document.documentElement)</script>
 <link rel="stylesheet" href="/vs-kit.css?v=1">
 <link rel="stylesheet" href="/pdf.css?v=1">
 <link rel="stylesheet" href="/app/app.css?v=1">
@@ -53,6 +53,8 @@
 <dialog id="done" class="busy" aria-labelledby="done-t"><span class="done__ic"><i data-ic="check"></i></span><b id="done-t"><span class="en">Saved</span><span class="it">Salvato</span></b><p id="done-s"></p><p class="hint"><span class="en">The file you opened has not been touched.</span><span class="it">Il file che hai aperto non è stato toccato.</span></p><div class="done__b"><button type="button" class="btn btn--primary" id="done-x"><span class="en">Keep working</span><span class="it">Continua a lavorare</span></button><button type="button" class="btn" id="done-c"><span class="en">Close the document</span><span class="it">Chiudi il documento</span></button></div></dialog>
 <script src="/icons.js?v=1"></script>
 <script src="/core.js?v=1"></script>
+<script src="/metrics.js?v=1"></script>
+<script src="/blocks.js?v=1"></script>
 <script src="/vs-kit.js?v=1"></script>
 <script type="module" src="/app/app.js?v=1"></script>
 </body>

@@ -20,7 +20,8 @@ Gli strumenti lavorano tutti sullo stesso documento: apri i file una volta, fai 
 
 - **Pagine**: unire PDF e immagini, trascinare per riordinare, ruotare, duplicare, eliminare, aggiungere pagine bianche, invertire l'ordine, alternare due file scansionati un lato alla volta
 - **Dividi**: un file per pagina, ogni tot pagine, per intervalli, le pagine selezionate o per peso, per esempio massimo 5 MB
-- **Scrivi e firma**: testo, evidenziatore, riquadri, spunte, data, immagini e una firma disegnata, scritta o presa da una foto
+- **Modifica il testo**: clicca su un paragrafo e scrivi, con il carattere del PDF; le righe si sistemano da sole. Sposta o elimina un testo, trova e sostituisci in tutte le pagine. Le parole vecchie vengono tolte dal file
+- **Firma e disegna**: testo nuovo, firma disegnata, scritta o presa da una foto, immagini, link, evidenziatore, penna, linee, frecce, riquadri, ellissi, spunte, data
 - **Numeri di pagina, intestazione e filigrana**
 - **Dati nascosti**: mostra autore, azienda, date, programmi, luogo delle foto, commenti, file allegati, script e versioni precedenti del testo, e li lascia fuori quando salvi
 - **Oscura**: a mano, per parola o per tipo di dato (email, telefoni, IBAN, codici fiscali, carte di pagamento)
@@ -44,7 +45,8 @@ sfuggire qualcosa: rileggi il documento prima di condividerlo.
 
 - 300 MB per file e 3000 pagine in tutto; il vero limite è la memoria del dispositivo
 - La firma è un'immagine, non una firma digitale con certificato. Salvare un file che ha già una firma digitale la rende non più valida
-- Non riscrive il testo già presente nella pagina e non legge le parole dentro le scansioni (niente OCR)
+- Spesso un PDF contiene solo le lettere che usa: una parola con una lettera mancante prende un carattere standard simile, e lo studio lo dice. Modificare un paragrafo non sposta il resto della pagina
+- Il testo dentro scansioni, immagini e campi dei moduli non si può riscrivere (niente OCR)
 - Una password dimenticata non si può recuperare
 - I limiti a stampa e copia sono rispettati dalla maggior parte dei lettori, ma non sono cifratura
 - Provato in Chrome su computer. Non ancora provato su un telefono vero, né in Firefox e Safari

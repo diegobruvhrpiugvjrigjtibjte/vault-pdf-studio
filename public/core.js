@@ -121,5 +121,18 @@
   const fileName = (s) => String(s).replace(/\.(pdf|jpe?g|png|webp)$/i, '').replace(/[\u0000-\u001f<>:"/\\|?*]+/g, ' ').replace(/\s+/g, ' ').replace(/^[. ]+|[. ]+$/g, '').slice(0, 100);
   const size = (n, it) => { const u = n < 1000 ? [n, 'B'] : n < 1e6 ? [n / 1e3, 'KB'] : [n / 1e6, 'MB']; const s = u[0] >= 100 || u[1] === 'B' ? String(Math.round(u[0])) : u[0].toFixed(1); return (it ? s.replace('.', ',') : s) + ' ' + u[1]; };
 
-  root.PdfCore = { MAX, uid, ranges, spell, chunks, turn, toView, fromView, flat, marks, cleanJpeg, exif, zip, crc32, find, fileName, size };
+  // lines, arrows, frames, ovals and strokes of the pen: pieces around the centre of the item, the same for the screen and for the file
+  function shape(it) {
+    const w = it.w / 2, h = it.h / 2, k = 0.5523; if (it.t === 'rect') return [['M', -w, -h], ['L', w, -h], ['L', w, h], ['L', -w, h], ['Z']];
+    if (it.t === 'oval') return [['M', w, 0], ['C', w, h * k, w * k, h, 0, h], ['C', -w * k, h, -w, h * k, -w, 0], ['C', -w, -h * k, -w * k, -h, 0, -h], ['C', w * k, -h, w, -h * k, w, 0], ['Z']];
+    if (it.t === 'line' || it.t === 'arrow') { const l = Math.min(it.w, 6 + (it.line || 2) * 3); return [['M', -w, 0], ['L', w, 0], ...(it.t === 'arrow' ? [['M', w - l * 0.88, -l * 0.48], ['L', w, 0], ['L', w - l * 0.88, l * 0.48]] : [])]; }
+    const p = (it.pts || []).map(([x, y]) => [x * it.w, y * it.h]); if (!p.length) return []; const o = [['M', ...p[0]]]; for (let i = 1; i < p.length - 1; i++) o.push(['Q', ...p[i], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2]); o.push(['L', ...p[p.length - 1]]); return o;
+  }
+  const path = (it) => shape(it).map((s) => s[0] + s.slice(1).map((x) => Math.round(x * 1000) / 1000).join(' ')).join('');
+  function link(s) { // an address that can safely be put in a file, or nothing
+    s = String(s || '').trim(); if (!s) return ''; if (/^[^\s@/:]+@[^\s@/]+\.[^\s@/]+$/.test(s)) s = 'mailto:' + s; else if (/^\+?\d[\d\s().-]{5,}$/.test(s)) s = 'tel:' + s.replace(/[^\d+]/g, ''); else if (!/^(https?|mailto|tel):/i.test(s)) s = 'https://' + s;
+    try { const u = new URL(s); if (!['http:', 'https:', 'mailto:', 'tel:'].includes(u.protocol) || (/^http/.test(u.protocol) && !/\.|^localhost$|^\[/.test(u.hostname))) return ''; return u.href.replace(/[()\\]/g, (c) => '%' + c.charCodeAt(0).toString(16)).slice(0, 2000); } catch { return ''; }
+  }
+
+  root.PdfCore = { shape, path, link, MAX, uid, ranges, spell, chunks, turn, toView, fromView, flat, marks, cleanJpeg, exif, zip, crc32, find, fileName, size };
 }(globalThis));

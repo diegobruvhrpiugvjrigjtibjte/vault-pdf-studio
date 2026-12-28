@@ -20,7 +20,8 @@ All the tools work on the same document: open the files once, do everything, sav
 
 - **Pages**: join PDFs and pictures, drag to reorder, rotate, duplicate, delete, add blank pages, reverse the order, alternate two files scanned one side at a time
 - **Split**: one file for each page, every so many pages, by ranges, the selected pages or by size, for example 5 MB at most
-- **Write and sign**: text, highlighter, boxes, ticks, date, pictures and a signature drawn, written or taken from a photo
+- **Edit the text**: click on a paragraph and write, with the font of the PDF; the lines are arranged again. Move or delete a text, find and replace on every page. The old words are taken out of the file
+- **Sign and draw**: new text, signature drawn, written or taken from a photo, pictures, links, highlighter, pen, lines, arrows, frames, ovals, ticks, date
 - **Page numbers, heading and watermark**
 - **Hidden data**: shows author, company, dates, programs, place of the photos, comments, attached files, scripts and earlier versions of the text, and leaves them out when saving
 - **Black out**: by hand, by word or by kind of data (emails, phone numbers, IBAN, Italian tax codes, payment cards)
@@ -44,7 +45,8 @@ miss something: read the document before you share it.
 
 - 300 MB for each file and 3000 pages in all; the real limit is the memory of the device
 - The signature is a picture, not a digital signature with a certificate. Saving a file that already has a digital signature makes that signature invalid
-- It does not rewrite the text already on the page and it does not read the words inside scanned pictures (no OCR)
+- A PDF often contains only the letters it uses: a word with a missing letter gets a similar standard font, and the studio says so. Editing a paragraph does not move the rest of the page
+- Text inside scans, pictures and form fields cannot be rewritten (no OCR)
 - A forgotten password cannot be recovered
 - The limits on printing and copying are respected by most readers, but they are not encryption
 - Tested in Chrome on a computer. Not yet tested on a real phone, nor in Firefox and Safari
@@ -74,6 +76,8 @@ public/
   app/                   The studio
   guide/, privacy/       Guide and privacy page
   core.js                Page ranges, positions, search for personal data, ZIP files
+  blocks.js, metrics.js  Lines and paragraphs of a page, new lines when the text changes
+  textedit.js            Takes the old letters out of the PDF and writes the new ones
   engine.js              Writes the PDF: pages, marks, hidden data, password
   worker.js              Runs the engine in a separate process, closed after every job
   icons.js, pdf.css      Icons and styles
