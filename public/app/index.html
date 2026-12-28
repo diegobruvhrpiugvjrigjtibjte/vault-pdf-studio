@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-en-doctitle="Studio – Vault PDF Studio" data-it-doctitle="Studio – Vault PDF Studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio – Vault PDF Studio</title>
+<meta name="description" content="Join, split, sign, black out, clean, compress and encrypt PDFs in your browser.">
+<link rel="canonical" href="https://pdf-studio.vaultsemplice.com/app/">
+<meta property="og:title" content="Studio – Vault PDF Studio">
+<meta property="og:description" content="Join, split, sign, black out, clean, compress and encrypt PDFs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pdf-studio.vaultsemplice.com/app/">
+<meta property="og:image" content="https://pdf-studio.vaultsemplice.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script>!function(d){var p={};try{p=JSON.parse(localStorage.getItem('vs-site-prefs')||'{}')}catch(e){}var t=p.theme||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var l=p.lang||((navigator.language||'').slice(0,2)==='it'?'it':'en');d.dataset.lang=l;d.lang=l}(document.documentElement)</script>
+<link rel="stylesheet" href="/vs-kit.css?v=1">
+<link rel="stylesheet" href="/pdf.css?v=1">
+<link rel="stylesheet" href="/app/app.css?v=1">
+</head>
+<body class="app">
+<header class="vs-top"><div class="vs-top__in">
+  <a class="vs-brand" href="/"><img class="vs-brand__mark" src="/logo.svg" alt="" width="36" height="36"><span>Vault PDF Studio</span></a>
+  <nav class="vs-nav" aria-label="Vault PDF Studio"><a href="/app/" aria-current="page"><span class="en">Studio</span><span class="it">Studio</span></a><a href="/#tools"><span class="en">Tools</span><span class="it">Strumenti</span></a><a href="/guide/"><span class="en">Guide</span><span class="it">Guida</span></a><a href="/privacy/"><span class="en">Privacy</span><span class="it">Privacy</span></a></nav>
+  <div class="vs-top__actions">
+    <label class="vs-pref"><select data-vs-theme></select></label>
+    <label class="vs-pref"><select data-vs-lang><option value="en">English</option><option value="it">Italiano</option></select></label>
+    <button class="vs-menu-btn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+<main class="st">
+  <h1 class="sr">Vault PDF Studio</h1>
+  <section class="start" id="start"><div class="vs-wrap">
+    <label class="drop" for="file"><span class="drop__ic"><i data-ic="file-arrow-up"></i></span><b><span class="en">Open PDFs or pictures</span><span class="it">Apri PDF o immagini</span></b><span><span class="en">Click here, drag them onto the page or paste them</span><span class="it">Clicca qui, trascinali nella pagina o incollali</span></span><small><i data-ic="laptop"></i><span class="en">They stay on your device</span><span class="it">Restano sul tuo dispositivo</span></small></label>
+    <h2><span class="en">Or start from what you need to do</span><span class="it">Oppure parti da quello che devi fare</span></h2><div class="cards" id="cards"></div>
+    <p class="start__foot"><span class="en">Nothing is saved here: when you close the tab, the files disappear. <a href="/privacy/">Privacy</a>, <a href="/guide/">guide</a>.</span><span class="it">Qui non viene salvato niente: quando chiudi la scheda, i file spariscono. <a href="/privacy/">Privacy</a>, <a href="/guide/">guida</a>.</span></p>
+  </div></section>
+  <section class="work" id="work" hidden>
+    <div class="bar"><input id="name" class="bar__name" maxlength="100" autocomplete="off" spellcheck="false" data-en-aria-label="File name" data-it-aria-label="Nome del file"><span id="info" class="bar__info" role="status"></span><span class="bar__gap"></span><button type="button" class="ib" id="undo" data-en-title="Undo" data-it-title="Annulla" data-en-aria-label="Undo" data-it-aria-label="Annulla"><i data-ic="rotate-left"></i></button><button type="button" class="ib" id="redo" data-en-title="Redo" data-it-title="Ripeti" data-en-aria-label="Redo" data-it-aria-label="Ripeti"><i data-ic="rotate-right"></i></button><button type="button" class="btn" id="add"><i data-ic="plus"></i><span class="lbl"><span class="en">Add</span><span class="it">Aggiungi</span></span></button><button type="button" class="ib" id="close" data-en-title="Close everything" data-it-title="Chiudi tutto" data-en-aria-label="Close everything" data-it-aria-label="Chiudi tutto"><i data-ic="xmark"></i></button><button type="button" class="btn btn--primary" id="save"><i data-ic="download"></i><span class="en">Save</span><span class="it">Salva</span></button></div>
+    <nav class="rail" id="rail" data-en-aria-label="Tools" data-it-aria-label="Strumenti"></nav>
+    <div class="view" id="view"><div class="grid" id="grid" role="listbox" aria-multiselectable="true" data-en-aria-label="Pages" data-it-aria-label="Pagine"></div>
+      <div class="one" id="one" hidden><div class="sheet" id="sheet"><canvas id="sheet-c"></canvas><div id="sheet-o"></div></div>
+        <div class="navi"><button type="button" class="ib" id="nav-p" data-en-aria-label="Previous page" data-it-aria-label="Pagina precedente"><i data-ic="chevron-left"></i></button><input id="nav-n" inputmode="numeric" data-en-aria-label="Page" data-it-aria-label="Pagina"><span id="nav-t"></span><button type="button" class="ib" id="nav-x" data-en-aria-label="Next page" data-it-aria-label="Pagina successiva"><i data-ic="chevron-right"></i></button><i class="navi__sep"></i><button type="button" class="ib" id="zoom-o" data-en-aria-label="Smaller" data-it-aria-label="Rimpicciolisci"><i data-ic="magnifying-glass-minus"></i></button><button type="button" class="navi__z" id="zoom-n" data-en-title="Fit the page" data-it-title="Adatta la pagina"></button><button type="button" class="ib" id="zoom-i" data-en-aria-label="Larger" data-it-aria-label="Ingrandisci"><i data-ic="magnifying-glass-plus"></i></button></div></div></div>
+    <aside class="panel" id="panel"><button type="button" class="ib panel__x" id="panel-x" data-en-aria-label="Close" data-it-aria-label="Chiudi"><i data-ic="xmark"></i></button><div id="panel-in"></div></aside>
+  </section>
+  <input type="file" id="file" class="sr" multiple accept="application/pdf,.pdf,image/*" tabindex="-1" data-en-aria-label="Files to open" data-it-aria-label="File da aprire"><input type="file" id="pic" class="sr" accept="image/*" tabindex="-1" data-en-aria-label="Picture to add" data-it-aria-label="Immagine da aggiungere">
+</main>
+<div class="over"><i data-ic="file-arrow-up"></i><b><span class="en">Drop the files here</span><span class="it">Lascia qui i file</span></b></div><div id="ghost" class="ghost" hidden></div><div id="menu" class="menu" role="menu" hidden></div>
+<div id="loading" class="toast" role="status" hidden><i class="spin"></i><span><span class="en">Opening</span><span class="it">Apro</span> <b id="loading-n"></b></span></div><div id="toast" class="toast" role="status" hidden></div>
+<dialog id="dlg" aria-labelledby="dlg-t"><form method="dialog" id="dlg-f"><header><h2 id="dlg-t"></h2><button type="button" class="ib" id="dlg-x" data-en-aria-label="Close" data-it-aria-label="Chiudi"><i data-ic="xmark"></i></button></header><div class="dlg__b" id="dlg-b"></div><footer><button type="submit" class="btn btn--primary" id="dlg-go"></button></footer></form></dialog>
+<dialog id="busy" class="busy" aria-labelledby="busy-t"><b id="busy-t"></b><div class="track"><i id="busy-b"></i></div><button type="button" class="btn" id="busy-x"><span class="en">Stop</span><span class="it">Interrompi</span></button></dialog>
+<dialog id="done" class="busy" aria-labelledby="done-t"><span class="done__ic"><i data-ic="check"></i></span><b id="done-t"><span class="en">Saved</span><span class="it">Salvato</span></b><p id="done-s"></p><p class="hint"><span class="en">The file you opened has not been touched.</span><span class="it">Il file che hai aperto non è stato toccato.</span></p><div class="done__b"><button type="button" class="btn btn--primary" id="done-x"><span class="en">Keep working</span><span class="it">Continua a lavorare</span></button><button type="button" class="btn" id="done-c"><span class="en">Close the document</span><span class="it">Chiudi il documento</span></button></div></dialog>
+<script src="/icons.js?v=1"></script>
+<script src="/core.js?v=1"></script>
+<script src="/vs-kit.js?v=1"></script>
+<script type="module" src="/app/app.js?v=1"></script>
+</body>
+</html>
