@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- A folder for the tests, that answers like the ones of the system. It is not in the app that is given out. -->
+        <provider android:name=".TestFolder" android:authorities="test.pdfstudio.folder" android:exported="false" android:grantUriPermissions="true" />
+    </application>
+</manifest>

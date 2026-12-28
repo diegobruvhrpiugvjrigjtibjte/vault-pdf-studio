@@ -4,10 +4,12 @@ using System.Text;
 using PdfStudio;
 
 // PdfStudio.Tests               the same checks of the web edition, with the documents in ..\..\samples
+// PdfStudio.Tests --same <a.pdf> <b.pdf>   compares the pages of two documents as they are drawn
 // PdfStudio.Tests <file.pdf>…   opens, writes and draws real documents, and compares every page before and after
 Engine.Sys = new WinSystem(); Console.OutputEncoding = Encoding.UTF8; int bad = 0, good = 0;
 void Ok(bool x, string what) { if (x) good++; else { bad++; Console.WriteLine("  NO  " + what); } }
 void Test(string name, Action f) { int b = bad; try { f(); } catch (Exception e) { bad++; Console.WriteLine("  ERR " + e.GetType().Name + " " + e.Message + "\n" + e.StackTrace?.Split('\n').FirstOrDefault()); } Console.WriteLine((bad == b ? "ok  " : "FAIL ") + name); }
+if (args.Length == 3 && args[0] == "--same") { Same(args[1], args[2]); return bad == 0 ? 0 : 1; }
 if (args.Length > 0) { foreach (var f in args) Real(f); Console.WriteLine(bad == 0 ? "\nALL OK" : $"\n{bad} problems"); return bad == 0 ? 0 : 1; }
 
 var dir = AppContext.BaseDirectory; while (!Directory.Exists(Path.Combine(dir, "samples"))) dir = Path.GetDirectoryName(dir)!; byte[] B(string n) => File.ReadAllBytes(Path.Combine(dir, "samples", n)); Doc D(string n) => Doc.Load(B(n));
@@ -75,6 +77,13 @@ Test("drawings and links; dangerous addresses are refused", () =>
     Item I(string t) => new() { T = t, X = 100, Y = 100, W = 80, H = 40, Color = "#d11a2a" }; var pen = I("pen"); pen.Pts = [(-.5, -.5), (0, .5), (.5, 0)]; var l1 = I("link"); l1.Url = "example.com/a(b)"; var l2 = I("link"); l2.Url = "javascript:alert(1)"; var p = Pg(0, 0); p.Items = [I("line"), I("arrow"), I("oval"), I("rect"), pen, l1, l2]; var t = Plain(One([D("three.pdf")], [p])); Yes(t, "https://example.com/a%28b%29"); Not(t, "javascript");
 });
 Console.WriteLine($"\n{good} checks ok, {bad} not"); return bad == 0 ? 0 : 1;
+
+void Same(string f, string g)
+{
+    byte[] fb = File.ReadAllBytes(f), gb = File.ReadAllBytes(g); using var a = new Paper(fb); using var b = new Paper(gb); double worst = 0; int page = 0, n = Math.Min(a.Count, 40), off = 0; Ok(a.Count == b.Count, "pages"); var d = Doc.Load(fb); var pages = d.PageList();
+    for (int i = 0; i < n; i++) { var (_, _, pw, ph) = d.Area(pages[i].P); if (Core.Flat(d.Turn(pages[i].P))) (pw, ph) = (ph, pw); double k = 700 / Math.Max(pw, ph); int W = Math.Max(1, (int)(pw * k)), H = Math.Max(1, (int)(ph * k)); byte[] x = a.Draw(i, W, H), y = b.Draw(i, W, H); long s = 0; for (int q = 0; q < x.Length; q++) if (Math.Abs(x[q] - y[q]) > 24) s++; double v = 100.0 * s / x.Length; if (v > 0.6) off++; if (v > worst) { worst = v; page = i + 1; } }
+    Ok(off == 0, "pages that differ: " + off); Console.WriteLine($"{(bad == 0 ? "ok  " : "DIFF")} {Path.GetFileName(g)}: {n} pages, worst {worst:0.000}% (page {page})");
+}
 
 void Real(string f)
 {
