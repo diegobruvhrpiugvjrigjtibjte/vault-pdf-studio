@@ -245,7 +245,10 @@ public enum Engine {
         switch o.of(a.l[0]).name { case "ICCBased": return o.int(o.dict(a.l[1]), "N"); case "CalRGB": return 3; case "CalGray": return 1; default: return 0 }
     }
     private static func shrink(_ o: Doc, _ dpi: Int, _ q: Double, _ tell: Tell?) throws {
-        let most = (o.pageList().map { let a = o.area($0.p); return max(a.w, a.h) }.max() ?? 0) / 72, cap = max(200, Int((min(most, 40) * Double(dpi)).rounded())), list = o.objs.keys.sorted().compactMap { o.objs[$0]?.stream }.filter { o.name($0.d, "Subtype") == "Image" }, masks = Set(list.compactMap { o.get($0.d, "SMask").stream.map(ObjectIdentifier.init) })
+        let most: Double = (o.pageList().map { let a = o.area($0.p); return max(a.w, a.h) }.max() ?? 0) / 72
+        let cap = max(200, Int((min(most, 40) * Double(dpi)).rounded()))
+        let list = o.objs.keys.sorted().compactMap { o.objs[$0]?.stream }.filter { o.name($0.d, "Subtype") == "Image" }
+        let masks = Set(list.compactMap { o.get($0.d, "SMask").stream.map(ObjectIdentifier.init) })
         for (done, s) in list.enumerated() {
             try Task.checkCancellation(); tell?("pictures", done, list.count); let d = s.d; if masks.contains(ObjectIdentifier(s)) || s.raw.count < 8000 || d.has("Mask") || d.has("Decode") || o.get(d, "ImageMask").bool == true { continue }; let n = channels(o, d); if n != 1 && n != 3 { continue }
             try autoreleasepool {

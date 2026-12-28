@@ -122,7 +122,7 @@ public enum Blocks {
 
     // ---------------------------------------------------------------- writing
     static let std = ["sans": ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique"], "serif": ["Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic"], "mono": ["Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique"]]
-    private struct Lt { var u = "", hex = "", n = 1, k = -1, w = 0.0, a = 0.0, s = 0.0, t = 0.0, gap = false, none = false, std: String?, st: Style }
+    private struct Lt { var u = "", hex = "", n = 1, k = -1, w = 0.0, a = 0.0, s = 0.0, t = 0.0, gap = false, none = false, std: String? = nil, st: Style }
     private static func hexOf(_ code: Int, _ len: Int) -> String { let s = String(code, radix: 16); return String(repeating: "0", count: max(0, len * 2 - s.utf8.count)) + s }
     private static func str(_ t: ArraySlice<UInt16>) -> String { String(decoding: t, as: UTF16.self) }
     private static func letter(_ st: Style, _ text: [UInt16], _ i: Int, _ o: Look, std forced: String? = nil) -> Lt {
