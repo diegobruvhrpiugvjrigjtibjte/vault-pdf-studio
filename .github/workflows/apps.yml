@@ -1,0 +1,16 @@
+name: Desktop apps
+on:
+  push:
+    branches: [apps]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Engine
+        working-directory: apps/macos
+        run: swift build -c release --product PdfTests && .build/release/PdfTests ../samples
